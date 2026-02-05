@@ -1,0 +1,25 @@
+{
+  "name": "replypilot-selectors",
+  "version": "1.0.0",
+  "description": "Self-healing DOM selector config for ReplyPilot Chrome extension",
+  "main": "test-selectors.js",
+  "scripts": {
+    "test": "node test-selectors.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LrodAI/replypilot-selectors.git"
+  },
+  "keywords": [
+    "replypilot",
+    "selectors",
+    "x.com",
+    "twitter",
+    "automation"
+  ],
+  "author": "LrodAI",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}

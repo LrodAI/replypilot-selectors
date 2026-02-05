@@ -1,0 +1,59 @@
+name: Check X.com Selectors
+
+on:
+  schedule:
+    # Run daily at midnight UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    # Allow manual trigger for testing
+
+jobs:
+  check-selectors:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: |
+          npm install -D @playwright/test
+          npx playwright install chromium
+      
+      - name: Test selectors
+        id: test
+        run: node test-selectors.js
+        continue-on-error: true
+      
+      - name: Commit updates
+        run: |
+          git config user.name "Selector Bot"
+          git config user.email "bot@replypilot.ai"
+          git add selectors.json
+          if git diff --staged --quiet; then
+            echo "No changes detected"
+          else
+            git commit -m "Auto-update selectors [$(date -u +%Y-%m-%d)]"
+            git push
+            echo "Selectors updated successfully"
+          fi
+      
+      - name: Send Telegram alert on critical failure
+        if: failure()
+        run: |
+          if [ -n "${{ secrets.TELEGRAM_BOT_TOKEN }}" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+              -d chat_id=8424531898 \
+              -d text="🚨 ReplyPilot Selector Check FAILED
+
+All selector strategies failed on x.com. Manual intervention required.
+
+View logs: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            echo "Telegram bot token not configured - skipping alert"
+          fi
